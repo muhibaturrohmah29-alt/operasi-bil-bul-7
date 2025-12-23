@@ -1,0 +1,323 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Trophy, 
+  Users, 
+  Play, 
+  ChevronRight, 
+  Star, 
+  RefreshCcw, 
+  Award, 
+  CheckCircle2, 
+  XCircle,
+  Home
+} from 'lucide-react';
+
+const App = () => {
+  // State Management
+  const [view, setView] = useState('home'); // home, lobby, game, leaderboard
+  const [groupName, setGroupName] = useState('');
+  const [currentLevel, setCurrentLevel] = useState(1);
+  const [score, setScore] = useState(0);
+  const [answer, setAnswer] = useState('');
+  const [feedback, setFeedback] = useState(null); // { type: 'success' | 'error', message: string }
+  const [leaderboard, setLeaderboard] = useState([
+    { name: 'Elang Perkasa', score: 1200 },
+    { name: 'Sains Squad', score: 950 },
+    { name: 'Matematika Pro', score: 800 }
+  ]);
+
+  // Quiz Data
+  const quizData = [
+    {
+      id: 1,
+      level: 'Level 1: Penjumlahan & Pengurangan',
+      question: '-15 + (-27) = ...',
+      answer: -42,
+      points: 100
+    },
+    {
+      id: 2,
+      level: 'Level 1: Penjumlahan & Pengurangan',
+      question: '45 - (-12) = ...',
+      answer: 57,
+      points: 100
+    },
+    {
+      id: 3,
+      level: 'Level 2: Perkalian',
+      question: '-8 x 12 = ...',
+      answer: -96,
+      points: 150
+    },
+    {
+      id: 4,
+      level: 'Level 2: Perkalian',
+      question: '-15 x (-4) = ...',
+      answer: 60,
+      points: 150
+    },
+    {
+      id: 5,
+      level: 'Level 3: Pembagian',
+      question: '-144 : 12 = ...',
+      answer: -12,
+      points: 200
+    },
+    {
+      id: 6,
+      level: 'Level 3: Pembagian',
+      question: '-250 : (-5) = ...',
+      answer: 50,
+      points: 200
+    },
+    {
+      id: 7,
+      level: 'Final: Operasi Campuran',
+      question: '(-4 + 10) x (-5) = ...',
+      answer: -30,
+      points: 300
+    }
+  ];
+
+  const currentQuestion = quizData[currentLevel - 1];
+
+  // Handlers
+  const handleStartGame = (e) => {
+    e.preventDefault();
+    if (groupName.trim()) {
+      setView('game');
+    }
+  };
+
+  const checkAnswer = () => {
+    const numAnswer = parseInt(answer);
+    if (numAnswer === currentQuestion.answer) {
+      setFeedback({ type: 'success', message: 'Luar Biasa! Jawaban Benar.' });
+      setScore(prev => prev + currentQuestion.points);
+      setTimeout(() => {
+        if (currentLevel < quizData.length) {
+          setCurrentLevel(prev => prev + 1);
+          setAnswer('');
+          setFeedback(null);
+        } else {
+          finishGame();
+        }
+      }, 1500);
+    } else {
+      setFeedback({ type: 'error', message: 'Ups! Coba hitung kembali.' });
+      setTimeout(() => setFeedback(null), 2000);
+    }
+  };
+
+  const finishGame = () => {
+    const newEntry = { name: groupName, score: score + currentQuestion.points };
+    setLeaderboard(prev => [...prev, newEntry].sort((a, b) => b.score - a.score));
+    setView('leaderboard');
+  };
+
+  const resetGame = () => {
+    setGroupName('');
+    setCurrentLevel(1);
+    setScore(0);
+    setAnswer('');
+    setView('home');
+  };
+
+  // Components
+  const ProgressBar = () => (
+    <div className="w-full bg-purple-900/30 h-3 rounded-full overflow-hidden border border-purple-500/30">
+      <div 
+        className="bg-gradient-to-r from-yellow-400 to-yellow-600 h-full transition-all duration-500"
+        style={{ width: `${(currentLevel / quizData.length) * 100}%` }}
+      />
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#1a0b2e] text-white font-sans selection:bg-yellow-500/30">
+      {/* Background Decor */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-purple-600/10 blur-[120px] rounded-full" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-yellow-600/10 blur-[120px] rounded-full" />
+      </div>
+
+      <main className="relative z-10 max-w-md mx-auto px-6 py-8 min-h-screen flex flex-col">
+        
+        {/* Header - Always Visible in Game/Leaderboard */}
+        {view !== 'home' && (
+          <div className="flex justify-between items-center mb-8">
+            <button onClick={resetGame} className="p-2 bg-purple-800/50 rounded-lg border border-purple-500/30">
+              <Home size={20} className="text-yellow-400" />
+            </button>
+            <div className="text-center">
+              <h1 className="text-sm font-bold text-purple-300 uppercase tracking-widest">Math Quest</h1>
+              <p className="text-xs text-yellow-500">Kelompok: {groupName}</p>
+            </div>
+            <div className="flex items-center gap-2 bg-yellow-500/10 px-3 py-1 rounded-full border border-yellow-500/20">
+              <Star size={16} className="text-yellow-500 fill-yellow-500" />
+              <span className="font-bold text-yellow-500">{score}</span>
+            </div>
+          </div>
+        )}
+
+        {/* View: Home / Input Nama */}
+        {view === 'home' && (
+          <div className="flex-1 flex flex-col justify-center items-center text-center animate-in fade-in duration-700">
+            <div className="w-24 h-24 bg-gradient-to-br from-purple-600 to-indigo-800 rounded-3xl flex items-center justify-center mb-6 shadow-2xl shadow-purple-500/20 border-2 border-yellow-500/50">
+              <Trophy size={48} className="text-yellow-400" />
+            </div>
+            <h1 className="text-4xl font-extrabold mb-2 text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-yellow-500 to-yellow-200">
+              MATH QUEST
+            </h1>
+            <p className="text-purple-300 mb-10 text-sm tracking-wide uppercase">Operasi Bilangan Bulat</p>
+            
+            <form onSubmit={handleStartGame} className="w-full space-y-4">
+              <div className="relative">
+                <Users className="absolute left-4 top-1/2 -translate-y-1/2 text-purple-400" size={20} />
+                <input 
+                  type="text" 
+                  placeholder="Masukkan Nama Kelompok..." 
+                  value={groupName}
+                  onChange={(e) => setGroupName(e.target.value)}
+                  className="w-full bg-purple-900/40 border-2 border-purple-700 rounded-2xl py-4 pl-12 pr-4 focus:outline-none focus:border-yellow-500 transition-all placeholder:text-purple-500"
+                  required
+                />
+              </div>
+              <button 
+                type="submit"
+                className="w-full bg-gradient-to-r from-yellow-500 to-yellow-700 hover:from-yellow-400 hover:to-yellow-600 text-[#1a0b2e] font-bold py-4 rounded-2xl shadow-lg shadow-yellow-600/20 flex items-center justify-center gap-2 group transition-all"
+              >
+                Mulai Tantangan
+                <Play size={20} className="group-hover:translate-x-1 transition-transform" />
+              </button>
+            </form>
+
+            <button 
+              onClick={() => setView('leaderboard')}
+              className="mt-6 text-purple-400 text-sm flex items-center gap-2 hover:text-yellow-400 transition-colors"
+            >
+              <Award size={18} /> Lihat Papan Skor
+            </button>
+          </div>
+        )}
+
+        {/* View: Game Screen */}
+        {view === 'game' && currentQuestion && (
+          <div className="flex-1 flex flex-col animate-in slide-in-from-right duration-500">
+            <div className="mb-6">
+              <div className="flex justify-between items-end mb-2">
+                <span className="text-xs font-bold text-purple-400 uppercase tracking-tighter">Progress Tantangan</span>
+                <span className="text-xs font-bold text-yellow-500">{currentLevel} / {quizData.length}</span>
+              </div>
+              <ProgressBar />
+            </div>
+
+            <div className="bg-purple-900/20 border border-purple-500/20 rounded-3xl p-8 mb-6 flex-1 flex flex-col justify-center items-center text-center relative overflow-hidden shadow-inner">
+              <div className="absolute top-4 left-4">
+                <span className="px-3 py-1 bg-purple-800/80 rounded-full text-[10px] font-bold text-yellow-400 border border-yellow-500/30 uppercase tracking-widest">
+                  {currentQuestion.level}
+                </span>
+              </div>
+              
+              <h2 className="text-5xl font-black mb-4 tracking-tighter text-white drop-shadow-sm">
+                {currentQuestion.question}
+              </h2>
+              <p className="text-purple-400 text-sm italic">Selesaikan operasi di atas dengan teliti!</p>
+            </div>
+
+            <div className="space-y-4 mb-8">
+              <div className="relative">
+                <input 
+                  type="number" 
+                  value={answer}
+                  onChange={(e) => setAnswer(e.target.value)}
+                  placeholder="Ketik jawaban kamu..." 
+                  className="w-full bg-white/5 border-2 border-purple-800 rounded-2xl py-5 px-6 text-center text-2xl font-bold focus:outline-none focus:border-yellow-500 transition-all"
+                  onKeyPress={(e) => e.key === 'Enter' && checkAnswer()}
+                />
+                
+                {feedback && (
+                  <div className={`absolute -top-12 left-0 right-0 flex justify-center animate-bounce`}>
+                    <div className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold shadow-xl ${
+                      feedback.type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+                    }`}>
+                      {feedback.type === 'success' ? <CheckCircle2 size={18} /> : <XCircle size={18} />}
+                      {feedback.message}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <button 
+                onClick={checkAnswer}
+                disabled={!answer}
+                className="w-full bg-gradient-to-r from-purple-600 to-indigo-700 hover:from-purple-500 hover:to-indigo-600 disabled:opacity-50 text-white font-bold py-5 rounded-2xl shadow-xl border-b-4 border-indigo-900 active:border-b-0 active:translate-y-1 transition-all flex items-center justify-center gap-2"
+              >
+                Kirim Jawaban
+                <ChevronRight size={20} />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* View: Leaderboard */}
+        {view === 'leaderboard' && (
+          <div className="flex-1 flex flex-col animate-in zoom-in duration-500">
+            <div className="text-center mb-8">
+              <div className="inline-block p-4 bg-yellow-500/10 rounded-full mb-4 border border-yellow-500/20">
+                <Trophy size={40} className="text-yellow-500" />
+              </div>
+              <h2 className="text-3xl font-black text-white">Papan Skor</h2>
+              <p className="text-purple-400">Peringkat Kelompok Terbaik</p>
+            </div>
+
+            <div className="bg-purple-900/20 border border-purple-500/20 rounded-3xl overflow-hidden mb-8">
+              {leaderboard.map((item, index) => (
+                <div 
+                  key={index} 
+                  className={`flex items-center justify-between p-5 border-b border-purple-500/10 last:border-0 ${
+                    item.name === groupName ? 'bg-yellow-500/10' : ''
+                  }`}
+                >
+                  <div className="flex items-center gap-4">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${
+                      index === 0 ? 'bg-yellow-500 text-[#1a0b2e]' : 
+                      index === 1 ? 'bg-slate-300 text-[#1a0b2e]' : 
+                      index === 2 ? 'bg-amber-700 text-white' : 'bg-purple-800 text-purple-300'
+                    }`}>
+                      {index + 1}
+                    </div>
+                    <span className={`font-bold ${item.name === groupName ? 'text-yellow-400' : 'text-purple-100'}`}>
+                      {item.name}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-purple-400 uppercase tracking-widest">Skor</span>
+                    <span className="font-black text-yellow-500">{item.score}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <button 
+              onClick={resetGame}
+              className="w-full bg-purple-800/50 hover:bg-purple-700/50 border border-purple-500/30 text-white font-bold py-4 rounded-2xl flex items-center justify-center gap-2 transition-all"
+            >
+              <RefreshCcw size={20} />
+              Main Lagi
+            </button>
+          </div>
+        )}
+
+        {/* Footer / Info */}
+        <footer className="mt-auto pt-8 text-center">
+          <p className="text-[10px] text-purple-600 uppercase tracking-[0.2em] font-bold">
+            © 2024 MathQuest • Media Pembelajaran Kelas 8
+          </p>
+        </footer>
+      </main>
+    </div>
+  );
+};
+
+export default App;
